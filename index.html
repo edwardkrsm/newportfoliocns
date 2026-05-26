@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>The Pedagogical Prism — Hoàng Mạnh Dũng</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,200;0,300;0,400;1,200;1,300&family=Cormorant+SC:wght@300;400&family=DM+Sans:wght@200;300;400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+/* ════════════════════════════════════════
+   RESET & ROOT
+════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#040406;
+  --void2:#080a10;
+  --white:#f8f6f2;
+  --off:#ede9e2;
+  --fog:rgba(248,246,242,.06);
+  --fog2:rgba(248,246,242,.03);
+  --ink:#0c0e14;
+  --silver:rgba(248,246,242,.55);
+  --silver2:rgba(248,246,242,.25);
+  --silver3:rgba(248,246,242,.1);
+
+  --c-red:   #ff4444;
+  --c-orange:#ff8c00;
+  --c-yellow:#f5c800;
+  --c-green: #00e87a;
+  --c-blue:  #2080ff;
+  --c-violet:#a050ff;
+
+  --sidebar-w:220px;
+  --fSer:'Cormorant Garamond',serif;
+  --fSC:'Cormorant SC',serif;
+  --fSan:'DM Sans',sans-serif;
+  --fMono:'DM Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+
+html,body{width:100%;min-height:100%;background:var(--void);color:var(--white);font-family:var(--fSan);overflow:hidden;cursor:none}
+
+/* ════════════════════════════════════════
+   CURSOR
+════════════════════════════════════════ */
+#cur{position:fixed;z-index:9999;pointer-events:none;width:5px;height:5px;border-radius:50%;background:var(--white);transform:translate(-50%,-50%);transition:transform .12s,background .3s,opacity .2s;mix-blend-mode:exclusion}
+#cur-ring{position:fixed;z-index:9998;pointer-events:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(248,246,242,.18);transform:translate(-50%,-50%);transition:left .16s ease,top .16s ease,transform .3s,border-color .4s,width .3s,height .3s}
+
+/* ════════════════════════════════════════
+   LAYOUT — SIDEBAR + CANVAS
+════════════════════════════════════════ */
+#layout{display:flex;width:100%;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar-w);flex-shrink:0;height:100vh;
+  display:flex;flex-direction:column;
+  background:rgba(8,10,16,.82);
+  backdrop-filter:blur(24px);
+  border-right:1px solid rgba(248,246,242,.06);
+  position:relative;z-index:200;
+  overflow:hidden;
+}
+/* frosted top sheen */
+#sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(248,246,242,.12),transparent)}
+
+.sb-header{padding:28px 22px 22px;border-bottom:1px solid rgba(248,246,242,.06)}
+.sb-logo{font-family:var(--fSer);font-size:11px;font-weight:300;font-style:italic;color:rgba(248,246,242,.35);line-height:1.4;margin-bottom:8px}
+.sb-title{font-family:var(--fSC);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(248,246,242,.18)}
+
+.sb-section-label{font-family:var(--fSC);font-size:7px;letter-spacing:.2em;text-transform:uppercase;color:rgba(248,246,242,.18);padding:18px 22px 8px;margin-top:4px}
+
+.sb-nav{display:flex;flex-direction:column;gap:0;flex:1;overflow-y:auto;scrollbar-width:none}
+.sb-nav::-webkit-scrollbar{display:none}
+
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 22px;cursor:pointer;
+  font-family:var(--fSan);font-size:11px;font-weight:300;
+  color:rgba(248,246,242,.36);
+  border-left:2px solid transparent;
+  transition:color .25s,border-color .25s,background .25s;
+  text-decoration:none;position:relative;
+}
+.sb-item:hover{color:rgba(248,246,242,.75);background:rgba(248,246,242,.03)}
+.sb-item.active{color:var(--white);border-left-color:var(--white);background:rgba(248,246,242,.04)}
+.sb-item.mod-item.active{border-left-color:var(--mod-color,var(--white))}
+.sb-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.4;flex-shrink:0;transition:opacity .25s,background .25s}
+.sb-item.active .sb-dot{opacity:1}
+.sb-item.mod-item .sb-dot{background:var(--mod-color,currentColor);opacity:.5}
+.sb-item.mod-item.active .sb-dot{opacity:1}
+.sb-num{font-family:var(--fMono);font-size:9px;color:rgba(248,246,242,.18);margin-left:auto;flex-shrink:0}
+.sb-status{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-left:4px}
+.sb-status.done{background:var(--c-green);box-shadow:0 0 5px var(--c-green)}
+.sb-status.wip{background:var(--c-yellow);animation:sbwip 2.5s infinite}
+@keyframes sbwip{0%,100%{opacity:1}50%{opacity:.25}}
+
+.sb-footer{padding:18px 22px;border-top:1px solid rgba(248,246,242,.05)}
+.sb-footer-text{font-family:var(--fMono);font-size:9px;color:rgba(248,246,242,.14);line-height:1.6}
+
+/* ── MAIN CANVAS AREA ── */
+#main{flex:1;position:relative;overflow:hidden;height:100vh}
+
+/* Three.js canvas fills main */
+#three-canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ── CONTENT PANELS (overlaid on canvas) ── */
+.panel{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 1.2s ease;
+  z-index:50;
+}
+.panel.visible{opacity:1;pointer-events:all}
+
+/* ════════════════════════════════════════
+   PANEL 0 — SOURCE / HERO
+════════════════════════════════════════ */
+#panel-hero{flex-direction:column;justify-content:flex-end;padding-bottom:8vh;align-items:flex-start;padding-left:6vw}
+
+.hero-hologram{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);
+  text-align:center;
+  opacity:0;transition:opacity .8s ease;
+  pointer-events:none;
+}
+.hero-hologram.visible{opacity:1}
+.holo-name{
+  font-family:var(--fSer);font-weight:200;font-style:italic;
+  font-size:clamp(52px,7vw,96px);line-height:.9;letter-spacing:-.01em;
+  color:rgba(248,246,242,.9);
+  text-shadow:0 0 60px rgba(248,246,242,.3),0 0 120px rgba(200,180,160,.15);
+  margin-bottom:16px;
+}
+.holo-sub{
+  font-family:var(--fSC);font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(248,246,242,.3);display:flex;gap:20px;justify-content:center;
+}
+.holo-sub span{display:flex;align-items:center;gap:8px}
+.holo-sub span::before{content:'';display:inline-block;width:20px;height:1px;background:currentColor;opacity:.4}
+
+.hero-manifesto{
+  max-width:560px;
+  opacity:0;transform:translateY(16px);
+  transition:opacity 1.2s ease .4s,transform 1.2s var(--ease) .4s;
+}
+.hero-manifesto.visible{opacity:1;transform:translateY(0)}
+.manifesto-eyebrow{font-family:var(--fSC);font-size:8px;letter-spacing:.28em;text-transform:uppercase;color:rgba(248,246,242,.25);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.manifesto-eyebrow::before{content:'';width:24px;height:1px;background:rgba(248,246,242,.2);display:inline-block}
+.manifesto-text{font-family:var(--fSer);font-size:clamp(16px,1.8vw,22px);font-weight:300;font-style:italic;line-height:1.65;color:rgba(248,246,242,.5)}
+.manifesto-text em{color:rgba(248,246,242,.85);font-style:normal}
+
+.hero-hover-cue{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);
+  font-family:var(--fSC);font-size:8px;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(248,246,242,.2);pointer-events:none;
+  animation:cuepulse 3s ease-in-out infinite;
+  margin-top:72px;
+}
+@keyframes cuepulse{0%,100%{opacity:.2}50%{opacity:.5}}
+
+/* ════════════════════════════════════════
+   PANEL — MODULE DETAIL
+════════════════════════════════════════ */
+#panel-module{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(4,4,6,.0);
+}
+.mod-workspace{
+  background:rgba(8,10,16,.95);
+  border:1px solid rgba(248,246,242,.07);
+  border-radius:2px;
+  width:min(780px,88vw);
+  max-height:82vh;overflow-y:auto;scrollbar-width:thin;
+  scrollbar-color:rgba(248,246,242,.1) transparent;
+  position:relative;
+  box-shadow:0 0 120px rgba(0,0,0,.8);
+}
+.mod-workspace::-webkit-scrollbar{width:3px}
+.mod-workspace::-webkit-scrollbar-thumb{background:rgba(248,246,242,.1)}
+
+/* color bar at top */
+.mw-colorbar{height:2px;width:100%}
+.mw-header{padding:36px 40px 28px;border-bottom:1px solid rgba(248,246,242,.06)}
+.mw-back{
+  font-family:var(--fSC);font-size:8px;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(248,246,242,.28);cursor:pointer;display:flex;align-items:center;gap:8px;
+  margin-bottom:24px;background:none;border:none;transition:color .3s;padding:0;
+}
+.mw-back:hover{color:rgba(248,246,242,.7)}
+.mw-back::before{content:'←';font-family:var(--fSer);font-style:normal;font-size:14px}
+.mw-num{font-family:var(--fSC);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:8px}
+.mw-title{font-family:var(--fSer);font-weight:300;font-style:italic;font-size:clamp(26px,3.5vw,42px);letter-spacing:-.01em;color:var(--white);margin-bottom:10px}
+.mw-status{display:flex;align-items:center;gap:8px;font-family:var(--fSC);font-size:8px;letter-spacing:.18em;text-transform:uppercase}
+.mw-sdot{width:5px;height:5px;border-radius:50%;display:inline-block}
+.mw-body{padding:32px 40px 40px}
+.mw-desc{font-family:var(--fSan);font-size:13px;font-weight:300;line-height:1.9;color:rgba(248,246,242,.45);margin-bottom:28px}
+.mw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:28px}
+.chip{font-family:var(--fSC);font-size:8px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border:1px solid rgba(248,246,242,.1);color:rgba(248,246,242,.28)}
+.mw-progress-wrap{margin-bottom:32px}
+.mw-prog-label{display:flex;justify-content:space-between;font-family:var(--fSC);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:8px}
+.mw-prog-track{height:1px;background:rgba(248,246,242,.07);position:relative;overflow:hidden}
+.mw-prog-fill{position:absolute;left:0;top:0;height:100%;transition:width 1.4s var(--ease)}
+/* assignment embed area */
+.mw-assignment{border:1px solid rgba(248,246,242,.07);padding:24px;margin-bottom:0}
+.mw-assignment-label{font-family:var(--fSC);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:14px}
+.mw-assignment-link{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--fSC);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(248,246,242,.4);text-decoration:none;
+  padding:10px 18px;border:1px solid rgba(248,246,242,.1);
+  transition:color .3s,border-color .3s;
+}
+.mw-assignment-link:hover{color:var(--white);border-color:rgba(248,246,242,.35)}
+.mw-assignment-link .al{display:inline-block;transition:transform .25s}
+.mw-assignment-link:hover .al{transform:translateX(5px)}
+
+/* ════════════════════════════════════════
+   PANEL — REFLECTION
+════════════════════════════════════════ */
+#panel-reflection{
+  flex-direction:column;align-items:center;justify-content:center;
+}
+.ref-workspace{
+  background:rgba(8,10,16,.95);
+  border:1px solid rgba(248,246,242,.07);
+  width:min(860px,90vw);
+  max-height:86vh;overflow-y:auto;scrollbar-width:thin;
+  scrollbar-color:rgba(248,246,242,.1) transparent;
+  position:relative;
+  box-shadow:0 0 160px rgba(0,0,0,.9);
+}
+.ref-workspace::-webkit-scrollbar{width:3px}
+.ref-workspace::-webkit-scrollbar-thumb{background:rgba(248,246,242,.1)}
+
+/* prismatic top bar */
+.ref-prism-bar{
+  height:3px;width:100%;
+  background:linear-gradient(90deg,var(--c-red),var(--c-orange),var(--c-yellow),var(--c-green),var(--c-blue),var(--c-violet),var(--white));
+}
+.ref-header{padding:44px 48px 32px;border-bottom:1px solid rgba(248,246,242,.06)}
+.ref-eyebrow{font-family:var(--fSC);font-size:8px;letter-spacing:.28em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.ref-eyebrow::before{content:'';width:18px;height:1px;background:rgba(248,246,242,.18);display:inline-block}
+.ref-title{font-family:var(--fSer);font-weight:200;font-style:italic;font-size:clamp(32px,4.5vw,56px);letter-spacing:-.01em;color:var(--white);line-height:.95;margin-bottom:24px}
+.ref-title em{color:rgba(248,246,242,.4);font-style:normal}
+.ref-pull{font-family:var(--fSer);font-size:clamp(15px,1.8vw,20px);font-weight:300;font-style:italic;line-height:1.62;color:rgba(248,246,242,.45);border-left:1px solid rgba(248,246,242,.12);padding-left:20px}
+.ref-pull em{color:rgba(248,246,242,.75);font-style:normal}
+
+.ref-body{padding:36px 48px 48px}
+
+/* stat row */
+.ref-stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(248,246,242,.06);margin-bottom:44px}
+.ref-stat{padding:24px 18px;border-right:1px solid rgba(248,246,242,.06)}
+.ref-stat:last-child{border-right:none}
+.ref-stat-n{font-family:var(--fSer);font-weight:200;font-style:italic;font-size:44px;line-height:1;color:var(--white);margin-bottom:5px;letter-spacing:-.02em}
+.ref-stat-n em{color:rgba(248,246,242,.4)}
+.ref-stat-l{font-family:var(--fSC);font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(248,246,242,.22)}
+
+/* two-col grid */
+.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px 52px;margin-bottom:40px}
+.ref-art-label{font-family:var(--fSC);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.ref-art-label::before{content:'';width:12px;height:1px;background:rgba(248,246,242,.2);display:inline-block}
+.ref-art h3{font-family:var(--fSer);font-size:clamp(16px,1.8vw,20px);font-weight:300;font-style:italic;color:rgba(248,246,242,.65);margin-bottom:14px;line-height:1.2}
+.ref-art p{font-family:var(--fSan);font-size:12px;font-weight:200;line-height:1.9;color:rgba(248,246,242,.35);margin-bottom:11px}
+.ref-art p:last-child{margin:0}
+.rhl1{color:rgba(255,140,0,.8);font-weight:300}
+.rhl2{color:rgba(0,232,122,.75);font-weight:300}
+.rhl3{color:rgba(32,128,255,.8);font-weight:300}
+.rhl4{color:rgba(248,246,242,.65);font-weight:300}
+
+/* full-width art */
+.ref-full{grid-column:1/-1;border-top:1px solid rgba(248,246,242,.06);padding-top:32px}
+.ref-full h3{font-family:var(--fSer);font-size:clamp(15px,1.7vw,19px);font-weight:300;font-style:italic;color:rgba(248,246,242,.65);margin-bottom:14px}
+.ref-full h3 em{color:rgba(160,80,255,.8);font-style:normal}
+.ref-full p{font-family:var(--fSan);font-size:12px;font-weight:200;line-height:1.9;color:rgba(248,246,242,.35);margin-bottom:11px;max-width:680px}
+
+/* skills */
+.ref-skills{margin-bottom:40px;border-top:1px solid rgba(248,246,242,.06);padding-top:32px}
+.ref-skills-label{font-family:var(--fSC);font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.ref-skills-label::before{content:'';width:16px;height:1px;background:rgba(248,246,242,.18);display:inline-block}
+.sk-row{display:grid;grid-template-columns:170px 1fr 40px;align-items:center;gap:24px;padding:12px 0;border-bottom:1px solid rgba(248,246,242,.04)}
+.sk-row:first-child{border-top:1px solid rgba(248,246,242,.04)}
+.sk-name{font-family:var(--fSer);font-size:13px;font-weight:300;font-style:italic;color:rgba(248,246,242,.4)}
+.sk-bar{height:1px;background:rgba(248,246,242,.07);position:relative;overflow:hidden}
+.sk-fill{position:absolute;left:0;top:0;height:100%;width:0%;transition:width 1.8s var(--ease)}
+.sk-pct{font-family:var(--fSer);font-style:italic;font-size:13px;color:rgba(248,246,242,.25);text-align:right}
+
+/* timeline */
+.ref-timeline{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(248,246,242,.06);margin-bottom:40px}
+.tl-cell{padding:22px 18px;border-right:1px solid rgba(248,246,242,.06)}
+.tl-cell:last-child{border-right:none}
+.tl-phase{font-family:var(--fSC);font-size:7px;letter-spacing:.18em;text-transform:uppercase;color:rgba(248,246,242,.18);margin-bottom:8px}
+.tl-n{font-family:var(--fSer);font-weight:200;font-style:italic;font-size:36px;color:rgba(248,246,242,.05);line-height:1;margin-bottom:8px}
+.tl-t{font-family:var(--fSer);font-size:12.5px;font-weight:300;color:rgba(248,246,242,.5);margin-bottom:5px;line-height:1.3}
+.tl-b{font-family:var(--fSan);font-size:10px;font-weight:200;color:rgba(248,246,242,.2);line-height:1.65}
+
+/* verdict */
+.ref-verdict{display:grid;grid-template-columns:2fr 1fr;border:1px solid rgba(248,246,242,.07)}
+.verdict-words{padding:36px 36px}
+.verdict-words p{font-family:var(--fSan);font-size:12.5px;font-weight:200;line-height:1.92;color:rgba(248,246,242,.35);margin-bottom:13px}
+.verdict-words p:last-child{margin:0}
+.verdict-grade{
+  border-left:1px solid rgba(248,246,242,.07);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:36px 28px;text-align:center;
+  background:rgba(248,246,242,.02);
+  position:relative;overflow:hidden;
+}
+.vg-text{font-family:var(--fSer);font-weight:200;font-style:italic;font-size:62px;color:var(--white);line-height:1;position:relative;z-index:1;letter-spacing:-.01em}
+.vg-label{font-family:var(--fSC);font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:rgba(248,246,242,.25);margin-top:8px;position:relative;z-index:1}
+.vg-note{font-family:var(--fSer);font-size:11px;font-weight:300;font-style:italic;color:rgba(248,246,242,.2);margin-top:14px;line-height:1.65;max-width:150px;position:relative;z-index:1}
+/* prismatic glow behind grade */
+.verdict-grade::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.06),transparent 70%)}
+
+/* ════════════════════════════════════════
+   HUD ELEMENTS
+════════════════════════════════════════ */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:60}
+/* top label */
+.hud-top{position:absolute;top:20px;right:24px;font-family:var(--fSC);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:rgba(248,246,242,.15);text-align:right;line-height:1.8}
+/* scroll cue */
+.hud-scroll{position:absolute;bottom:24px;right:24px;display:flex;align-items:center;gap:10px;font-family:var(--fSC);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(248,246,242,.18);transition:opacity .5s}
+.hud-scroll-line{width:20px;height:1px;background:rgba(248,246,242,.18);overflow:hidden;position:relative}
+.hud-scroll-line::after{content:'';position:absolute;inset:0;background:rgba(248,246,242,.6);transform:translateX(-100%);animation:hscroll 2.2s ease-in-out infinite}
+@keyframes hscroll{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
+
+/* section label */
+.hud-section{position:absolute;bottom:24px;left:24px;font-family:var(--fSC);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:rgba(248,246,242,.18);transition:opacity .6s}
+
+/* ════════════════════════════════════════
+   FILM GRAIN & ATMOSPHERE
+════════════════════════════════════════ */
+.grain{position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");background-size:160px;animation:grainS 7s steps(2) infinite}
+@keyframes grainS{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(1px,-2px)}75%{transform:translate(-1px,2px)}100%{transform:translate(2px,-1px)}}
+
+/* AVATAR input */
+#avatarInput{display:none}
+
+/* ════════════════════════════════════════
+   TRANSITION OVERLAY
+════════════════════════════════════════ */
+#transition-overlay{
+  position:fixed;inset:0;z-index:8000;pointer-events:none;
+  opacity:0;transition:opacity .6s ease;
+}
+#transition-overlay.flash{opacity:1}
+#transition-overlay canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ════════════════════════════════════════
+   MOBILE FALLBACK
+════════════════════════════════════════ */
+@media(max-width:700px){
+  :root{--sidebar-w:52px}
+  .sb-item span:not(.sb-dot):not(.sb-num):not(.sb-status){display:none}
+  .sb-header .sb-logo,.sb-header .sb-title,.sb-section-label,.sb-footer-text{display:none}
+  .ref-grid,.ref-verdict{grid-template-columns:1fr}
+  .ref-stats,.ref-timeline{grid-template-columns:repeat(2,1fr)}
+  .id-wrap{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div id="transition-overlay"><canvas id="tc"></canvas></div>
+
+<div id="layout">
+
+  <!-- ════════ SIDEBAR ════════ -->
+  <aside id="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">The Pedagogical<br>Prism</div>
+      <div class="sb-title">Portfolio · 2025–26</div>
+    </div>
+
+    <div class="sb-nav" id="sbNav">
+
+      <div class="sb-section-label">Giới thiệu</div>
+      <div class="sb-item active" data-target="hero" onclick="navTo('hero',this)">
+        <span class="sb-dot"></span>
+        <span>Nguồn Sáng · Source</span>
+      </div>
+      <div class="sb-item" data-target="profile" onclick="navTo('profile',this)">
+        <span class="sb-dot"></span>
+        <span>Hồ sơ · Profile</span>
+      </div>
+
+      <div class="sb-section-label">06 Modules</div>
+
+      <div class="sb-item mod-item" style="--mod-color:var(--c-red)" data-target="mod-0" onclick="navTo('mod-0',this)">
+        <span class="sb-dot"></span>
+        <span>Quản lý tệp tin</span>
+        <span class="sb-num">01</span>
+        <span class="sb-status done"></span>
+      </div>
+      <div class="sb-item mod-item" style="--mod-color:var(--c-orange)" data-target="mod-1" onclick="navTo('mod-1',this)">
+        <span class="sb-dot"></span>
+        <span>Đánh giá thông tin</span>
+        <span class="sb-num">02</span>
+        <span class="sb-status wip"></span>
+      </div>
+      <div class="sb-item mod-item" style="--mod-color:var(--c-yellow)" data-target="mod-2" onclick="navTo('mod-2',this)">
+        <span class="sb-dot"></span>
+        <span>Viết Prompt</span>
+        <span class="sb-num">03</span>
+        <span class="sb-status wip"></span>
+      </div>
+      <div class="sb-item mod-item" style="--mod-color:var(--c-green)" data-target="mod-3" onclick="navTo('mod-3',this)">
+        <span class="sb-dot"></span>
+        <span>Hợp tác trực tuyến</span>
+        <span class="sb-num">04</span>
+        <span class="sb-status wip"></span>
+      </div>
+      <div class="sb-item mod-item" style="--mod-color:var(--c-blue)" data-target="mod-4" onclick="navTo('mod-4',this)">
+        <span class="sb-dot"></span>
+        <span>Sáng tạo với AI</span>
+        <span class="sb-num">05</span>
+        <span class="sb-status wip"></span>
+      </div>
+      <div class="sb-item mod-item" style="--mod-color:var(--c-violet)" data-target="mod-5" onclick="navTo('mod-5',this)">
+        <span class="sb-dot"></span>
+        <span>AI có trách nhiệm</span>
+        <span class="sb-num">06</span>
+        <span class="sb-status wip"></span>
+      </div>
+
+      <div class="sb-section-label">Kết luận</div>
+      <div class="sb-item" data-target="reflection" onclick="navTo('reflection',this)">
+        <span class="sb-dot"></span>
+        <span>Tổng kết · Synthesis</span>
+      </div>
+
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-footer-text">Hoàng Mạnh Dũng<br>25040049 · K59 · NNVHA<br>ULIS-VNU</div>
+    </div>
+  </aside>
+
+  <!-- ════════ MAIN 3D CANVAS ════════ -->
+  <div id="main">
+    <canvas id="three-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-top">ULIS-VNU · CNS &amp; AI · 2025</div>
+      <div class="hud-scroll" id="hudScroll">
+        Hover over the emitter
+        <div class="hud-scroll-line"></div>
+      </div>
+      <div class="hud-section" id="hudSection">§ Source · The Emitter</div>
+    </div>
+
+    <!-- PANEL: HERO -->
+    <div class="panel visible" id="panel-hero">
+      <div class="hero-hologram" id="heroHolo">
+        <div class="holo-name">Hoàng<br>Mạnh Dũng</div>
+        <div class="holo-sub">
+          <span>MSSV 25040049</span>
+          <span>K59</span>
+          <span>NNVHA · ULIS-VNU</span>
+        </div>
+      </div>
+      <div class="hero-hover-cue" id="heroCue">Di chuột vào nguồn sáng</div>
+      <div class="hero-manifesto" id="heroManifesto">
+        <div class="manifesto-eyebrow">Tuyên ngôn học thuật</div>
+        <p class="manifesto-text">
+          Từ chối sử dụng công nghệ một cách <em>bề mặt và thiếu chiều sâu,</em> portfolio này giải cấu trúc AI từ cơ chế vĩ mô xuống ứng dụng vi mô — rèn luyện nó thành một <em>công cụ sư phạm chính xác.</em>
+        </p>
+      </div>
+    </div>
+
+    <!-- PANEL: PROFILE -->
+    <div class="panel" id="panel-profile">
+      <div class="mod-workspace" style="max-width:600px">
+        <div class="mw-colorbar" style="background:linear-gradient(90deg,rgba(248,246,242,.4),rgba(248,246,242,.1))"></div>
+        <div class="mw-header">
+          <button class="mw-back" onclick="navTo('hero',document.querySelector('[data-target=hero]'))">Quay lại</button>
+          <div class="mw-num">Hồ sơ sinh viên</div>
+          <div class="mw-title">Hoàng Mạnh Dũng</div>
+        </div>
+        <div class="mw-body">
+          <!-- avatar upload -->
+          <div onclick="document.getElementById('avatarInput').click()" style="width:90px;height:90px;border:1px solid rgba(248,246,242,.1);border-radius:50%;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-bottom:24px;position:relative">
+            <img id="avatarImg" alt="" style="width:100%;height:100%;object-fit:cover;display:none"/>
+            <div id="avPH" style="font-family:var(--fSC);font-size:7px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.22);text-align:center;line-height:1.6">Ảnh<br>đại diện</div>
+          </div>
+          <input type="file" id="avatarInput" accept="image/*"/>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid rgba(248,246,242,.07)">
+            <div style="padding:12px 14px;border-right:1px solid rgba(248,246,242,.07);border-bottom:1px solid rgba(248,246,242,.07)"><div style="font-family:var(--fSC);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:4px">Họ tên</div><div style="font-family:var(--fSer);font-size:14px;font-weight:300;color:var(--white)">Hoàng Mạnh Dũng</div></div>
+            <div style="padding:12px 14px;border-bottom:1px solid rgba(248,246,242,.07)"><div style="font-family:var(--fSC);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:4px">MSSV</div><div style="font-family:var(--fSer);font-size:14px;font-weight:300;color:var(--white)">25040049</div></div>
+            <div style="padding:12px 14px;border-right:1px solid rgba(248,246,242,.07);border-bottom:1px solid rgba(248,246,242,.07)"><div style="font-family:var(--fSC);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:4px">Khoá</div><div style="font-family:var(--fSer);font-size:14px;font-weight:300;color:var(--white)">K59</div></div>
+            <div style="padding:12px 14px;border-bottom:1px solid rgba(248,246,242,.07)"><div style="font-family:var(--fSC);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:4px">Ngành</div><div style="font-family:var(--fSer);font-size:14px;font-weight:300;color:var(--white)">Sư phạm Tiếng Anh</div></div>
+            <div style="padding:12px 14px;border-right:1px solid rgba(248,246,242,.07)"><div style="font-family:var(--fSC);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:4px">Khoa</div><div style="font-family:var(--fSer);font-size:14px;font-weight:300;color:var(--white)">Ngôn ngữ và Văn hoá Anh</div></div>
+            <div style="padding:12px 14px"><div style="font-family:var(--fSC);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:4px">Trường</div><div style="font-family:var(--fSer);font-size:14px;font-weight:300;color:var(--white)">ULIS-VNU</div></div>
+          </div>
+          <div style="margin-top:16px;padding:14px;border:1px solid rgba(248,246,242,.07)">
+            <div style="font-family:var(--fSC);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,246,242,.2);margin-bottom:4px">Học phần</div>
+            <div style="font-family:var(--fSer);font-size:14px;font-weight:300;color:var(--white)">Nhập môn Công nghệ số &amp; AI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: MODULE DETAIL -->
+    <div class="panel" id="panel-module">
+      <div class="mod-workspace" id="modWorkspace">
+        <div class="mw-colorbar" id="mwColorbar"></div>
+        <div class="mw-header">
+          <button class="mw-back" id="mwBack" onclick="returnToSpectrum()">Quay lại phổ ánh sáng</button>
+          <div class="mw-num" id="mwNum"></div>
+          <div class="mw-title" id="mwTitle"></div>
+          <div class="mw-status" id="mwStatus"></div>
+        </div>
+        <div class="mw-body">
+          <p class="mw-desc" id="mwDesc"></p>
+          <div class="mw-chips" id="mwChips"></div>
+          <div class="mw-progress-wrap">
+            <div class="mw-prog-label"><span>Tiến độ</span><span id="mwPct"></span></div>
+            <div class="mw-prog-track"><div class="mw-prog-fill" id="mwFill"></div></div>
+          </div>
+          <div class="mw-assignment">
+            <div class="mw-assignment-label">Bài nộp</div>
+            <a class="mw-assignment-link" id="mwLink" href="#" target="_blank">
+              Xem tài liệu <span class="al">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: REFLECTION -->
+    <div class="panel" id="panel-reflection">
+      <div class="ref-workspace">
+        <div class="ref-prism-bar"></div>
+        <div class="ref-header">
+          <div class="ref-eyebrow">Tổng hợp · Convergence</div>
+          <div class="ref-title">Sáu màu<br><em>hoà thành một.</em></div>
+          <p class="ref-pull">
+            "AI chỉ là công cụ — <em>con người mới là người định hướng,</em> sáng tạo và chịu trách nhiệm. Công nghệ khuếch đại những gì ta đã có: nếu ta tốt, nó giúp ta tốt hơn."
+          </p>
+        </div>
+        <div class="ref-body">
+
+          <div class="ref-stats">
+            <div class="ref-stat"><div class="ref-stat-n">6</div><div class="ref-stat-l">Modules học phần</div></div>
+            <div class="ref-stat"><div class="ref-stat-n"><em>1</em></div><div class="ref-stat-l">Đã hoàn thành</div></div>
+            <div class="ref-stat"><div class="ref-stat-n">5</div><div class="ref-stat-l">Đang thực hiện</div></div>
+            <div class="ref-stat"><div class="ref-stat-n"><em>∞</em></div><div class="ref-stat-l">Tư duy mới</div></div>
+          </div>
+
+          <div class="ref-grid">
+            <div class="ref-art">
+              <div class="ref-art-label">Chuyển đổi tư duy</div>
+              <h3>Từ người dùng đến người làm chủ</h3>
+              <p>Trước học phần này, em nhìn nhận công nghệ như chiếc hộp đen — cứ dùng mà không hiểu. Qua từng module, em hiểu rằng <span class="rhl1">công nghệ số là ngôn ngữ của thời đại</span>, và ai không học ngôn ngữ này sẽ trở nên xa lạ trong chính thế giới của mình.</p>
+              <p>Module 01 dạy điều tưởng nhỏ mà rất lớn: <span class="rhl2">cách ta tổ chức thông tin phản ánh cách ta tổ chức tư duy.</span> Kỷ luật trí tuệ bắt đầu từ những thứ nhỏ nhất.</p>
+            </div>
+            <div class="ref-art">
+              <div class="ref-art-label">Ngôn ngữ mới</div>
+              <h3>Học cách nói chuyện với AI</h3>
+              <p>Prompt Engineering mở ra góc nhìn mới: AI là <span class="rhl3">người cộng sự cần được hướng dẫn đúng cách.</span> Câu hỏi tốt tạo ra câu trả lời tốt. Tư duy tốt tạo ra Prompt tốt.</p>
+              <p>Kỹ năng viết Prompt thực chất là <span class="rhl2">tư duy phân tích và diễn đạt có cấu trúc</span> — những gì một giáo viên Tiếng Anh cần nhất. AI và sư phạm bổ sung hoàn hảo.</p>
+            </div>
+            <div class="ref-full">
+              <h3>Trách nhiệm trong kỷ nguyên <em>AI</em></h3>
+              <p>Module về AI có trách nhiệm không dạy kỹ năng — <span class="rhl1">nó dạy lương tâm.</span> Trong thế giới mà deepfake và thông tin sai lệch tràn lan, người giáo viên tương lai cần là người gác cửa đạo đức số cho học sinh của mình.</p>
+              <p>Điều quan trọng nhất học được là <span class="rhl4">tư duy của người thiết kế</span> — người nhìn vào công nghệ và hỏi: mình muốn tạo ra điều gì? Mình chịu trách nhiệm gì? Điều đó ảnh hưởng đến mọi người xung quanh ra sao?</p>
+            </div>
+          </div>
+
+          <div class="ref-skills">
+            <div class="ref-skills-label">Kỹ năng tích lũy</div>
+            <div class="sk-row"><span class="sk-name">Quản lý Cloud</span><div class="sk-bar"><div class="sk-fill" data-w="82" style="background:var(--c-red)"></div></div><span class="sk-pct">82</span></div>
+            <div class="sk-row"><span class="sk-name">Thẩm định thông tin</span><div class="sk-bar"><div class="sk-fill" data-w="70" style="background:var(--c-orange)"></div></div><span class="sk-pct">70</span></div>
+            <div class="sk-row"><span class="sk-name">Prompt Engineering</span><div class="sk-bar"><div class="sk-fill" data-w="74" style="background:var(--c-yellow)"></div></div><span class="sk-pct">74</span></div>
+            <div class="sk-row"><span class="sk-name">Cộng tác số</span><div class="sk-bar"><div class="sk-fill" data-w="65" style="background:var(--c-green)"></div></div><span class="sk-pct">65</span></div>
+            <div class="sk-row"><span class="sk-name">Sáng tạo với AI</span><div class="sk-bar"><div class="sk-fill" data-w="78" style="background:var(--c-blue)"></div></div><span class="sk-pct">78</span></div>
+            <div class="sk-row"><span class="sk-name">Đạo đức AI</span><div class="sk-bar"><div class="sk-fill" data-w="60" style="background:var(--c-violet)"></div></div><span class="sk-pct">60</span></div>
+          </div>
+
+          <div class="ref-timeline">
+            <div class="tl-cell"><div class="tl-phase">Giai đoạn 01</div><div class="tl-n">01</div><div class="tl-t">Xây dựng hệ thống số</div><div class="tl-b">Tổ chức tệp tin là tổ chức tư duy.</div></div>
+            <div class="tl-cell"><div class="tl-phase">Giai đoạn 02</div><div class="tl-n">02</div><div class="tl-t">Đặt câu hỏi đúng</div><div class="tl-b">Từ tiêu thụ thụ động sang thẩm định chủ động.</div></div>
+            <div class="tl-cell"><div class="tl-phase">Giai đoạn 03</div><div class="tl-n">03</div><div class="tl-t">Cộng tác &amp; Sáng tạo</div><div class="tl-b">Sức mạnh của làm việc nhóm số và AI-assisted.</div></div>
+            <div class="tl-cell"><div class="tl-phase">Giai đoạn 04</div><div class="tl-n">04</div><div class="tl-t">Làm chủ với lương tâm</div><div class="tl-b">Công nghệ vô nghĩa nếu thiếu trách nhiệm đạo đức.</div></div>
+          </div>
+
+          <div class="ref-verdict">
+            <div class="verdict-words">
+              <p>Nhìn lại hành trình qua 06 modules, em thấy bản thân đã thay đổi — không chỉ về kỹ năng kỹ thuật mà còn về <span class="rhl1">cách đặt câu hỏi, cách tiếp cận vấn đề</span> và cách nghĩ về vai trò của mình trong xã hội đang chuyển đổi số.</p>
+              <p>Em là sinh viên Sư phạm Tiếng Anh — ngành ít liên quan nhất đến công nghệ. Nhưng học phần này cho thấy điều ngược lại: <span class="rhl2">người dạy ngôn ngữ cần hiểu ngôn ngữ của kỷ nguyên mới</span> để dẫn dắt học sinh trong một thế giới mà ranh giới giữa thực và ảo đang mờ dần.</p>
+              <p>Em cam kết tiếp tục học hỏi và <span class="rhl4">trở thành giáo viên 4.0 biết dùng công nghệ có chiều sâu và trách nhiệm.</span></p>
+            </div>
+            <div class="verdict-grade">
+              <div class="vg-text">Tốt</div>
+              <div class="vg-label">Tự đánh giá</div>
+              <div class="vg-note">Cam kết hoàn thành trọn vẹn học phần.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+/* ══════════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════════ */
+const MODULES = [
+  {id:0,num:'01',title:'Quản lý tệp và thư mục',status:'done',pct:100,
+   color:[1,.27,.27],hex:'#ff4444',
+   desc:'Xây dựng hệ thống lưu trữ Cloud khoa học, quy tắc đặt tên tệp tin và tối ưu hóa cấu trúc dữ liệu cá nhân. Từ hỗn loạn đến trật tự — đây là bước đầu tiên của tư duy có hệ thống.',
+   chips:['Google Drive','Cloud Storage','File Naming','Folder Architecture'],
+   link:'#'},
+  {id:1,num:'02',title:'Tìm kiếm và Đánh giá thông tin',status:'wip',pct:55,
+   color:[1,.55,0],hex:'#ff8c00',
+   desc:'Kỹ thuật thẩm định nguồn tin số, lọc nhiễu dữ liệu và xác thực tính học thuật. Không phải mọi thứ trên internet đều là sự thật — người giáo viên cần là bộ lọc đầu tiên cho học sinh.',
+   chips:['CRAAP Test','Fact-checking','Scholar Search','Source Evaluation'],
+   link:'#'},
+  {id:2,num:'03',title:'Viết Prompt hiệu quả',status:'wip',pct:60,
+   color:[.96,.78,0],hex:'#f5c800',
+   desc:'Cấu trúc câu lệnh AI nâng cao theo khung Persona – Task – Context – Format. Nói chuyện với AI như nói chuyện với một chuyên gia — rõ ràng, có cấu trúc, có mục đích.',
+   chips:['Prompt Engineering','PTCF Framework','ChatGPT','Claude AI'],
+   link:'#'},
+  {id:3,num:'04',title:'Hợp tác trực tuyến',status:'wip',pct:50,
+   color:[0,.91,.48],hex:'#00e87a',
+   desc:'Ứng dụng công cụ làm việc nhóm đồng bộ và bất đồng bộ hiệu suất cao trong môi trường số. Lớp học tương lai là không gian đồng sáng tạo, không phải độc thoại.',
+   chips:['Google Docs','Notion','Async Collab','Real-time Co-editing'],
+   link:'#'},
+  {id:4,num:'05',title:'Sáng tạo nội dung với AI',status:'wip',pct:45,
+   color:[.13,.5,1],hex:'#2080ff',
+   desc:'Thiết kế hình ảnh, video và bài thuyết trình chuyên nghiệp với sự hỗ trợ của trí tuệ nhân tạo. AI không thay thế sự sáng tạo — nó khuếch đại nó.',
+   chips:['Canva AI','Image Generation','Video AI','Presentation Design'],
+   link:'#'},
+  {id:5,num:'06',title:'AI có trách nhiệm',status:'wip',pct:40,
+   color:[.63,.31,1],hex:'#a050ff',
+   desc:'Đạo đức AI, quyền riêng tư và các nguyên tắc sử dụng trí tuệ nhân tạo một cách văn minh, bền vững. Module này không dạy kỹ năng — nó dạy lương tâm.',
+   chips:['AI Ethics','Privacy by Design','Digital Citizenship','Responsible AI'],
+   link:'#'},
+];
+
+/* ══════════════════════════════════════════════════
+   CURSOR
+══════════════════════════════════════════════════ */
+const cur = document.getElementById('cur');
+const curR = document.getElementById('cur-ring');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  setTimeout(()=>{curR.style.left=mx+'px';curR.style.top=my+'px'},65);
+});
+function cursorHover(on){
+  cur.style.transform=`translate(-50%,-50%) scale(${on?2.5:1})`;
+  curR.style.transform=`translate(-50%,-50%) scale(${on?1.6:1})`;
+  curR.style.borderColor=on?'rgba(248,246,242,.4)':'rgba(248,246,242,.18)';
+}
+document.querySelectorAll('a,button,.sb-item,.mw-assignment-link').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cursorHover(true));
+  el.addEventListener('mouseleave',()=>cursorHover(false));
+});
+
+/* ══════════════════════════════════════════════════
+   AVATAR
+══════════════════════════════════════════════════ */
+document.getElementById('avatarInput').addEventListener('change',function(){
+  if(!this.files||!this.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=document.getElementById('avatarImg');
+    img.src=e.target.result;img.style.display='block';
+    document.getElementById('avPH').style.display='none';
+  };
+  r.readAsDataURL(this.files[0]);
+});
+
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let currentView = 'hero'; // hero | profile | mod-N | reflection
+let emitterHovered = false;
+let prismState = 'source'; // source | spectrum | convergence
+let activeModIdx = -1;
+let animId = null;
+
+/* ══════════════════════════════════════════════════
+   CANVAS 2D — The Optical Engine
+══════════════════════════════════════════════════ */
+const canvas = document.getElementById('three-canvas');
+const ctx = canvas.getContext('2d');
+let W,H,t=0,mouseCanvasX=0,mouseCanvasY=0;
+let emitterGlow = 0; // 0-1
+let beamFlicker = 1;
+let prismAngle = 0;
+let prism2Angle = 0;
+let prismEntrance = 0; // 0-1 fade in
+let spectralIntensity = 0; // 0-1
+let convergenceIntensity = 0; // 0-1
+let modHighlight = -1; // which beam is highlighted
+let particleDust = [];
+
+function resize(){
+  W = canvas.width = canvas.parentElement.clientWidth;
+  H = canvas.height = canvas.parentElement.clientHeight;
+  mouseCanvasX = W/2; mouseCanvasY = H/2;
+}
+window.addEventListener('resize',()=>{resize();});
+resize();
+
+canvas.addEventListener('mousemove',e=>{
+  const rect=canvas.getBoundingClientRect();
+  mouseCanvasX=e.clientX-rect.left;
+  mouseCanvasY=e.clientY-rect.top;
+  // check emitter hover
+  const ex=W*.12,ey=H*.5;
+  const dist=Math.sqrt((mouseCanvasX-ex)**2+(mouseCanvasY-ey)**2);
+  const wasHov=emitterHovered;
+  emitterHovered=dist<40;
+  if(emitterHovered&&!wasHov&&prismState==='source') showHologram();
+  if(!emitterHovered&&wasHov) hideHologram();
+  // check beam hover in spectrum
+  if(prismState==='spectrum'){
+    const hit=getBeamAtPoint(mouseCanvasX,mouseCanvasY);
+    if(hit!==modHighlight){
+      modHighlight=hit;
+      canvas.style.cursor=hit>=0?'pointer':'default';
+    }
+  } else {
+    canvas.style.cursor='default';
+    modHighlight=-1;
+  }
+});
+canvas.addEventListener('click',e=>{
+  const rect=canvas.getBoundingClientRect();
+  const cx=e.clientX-rect.left,cy=e.clientY-rect.top;
+  // emitter click
+  if(prismState==='source'){
+    const ex=W*.12,ey=H*.5;
+    if(Math.sqrt((cx-ex)**2+(cy-ey)**2)<50) navTo('profile',document.querySelector('[data-target=profile]'));
+    return;
+  }
+  // beam click
+  if(prismState==='spectrum'){
+    const hit=getBeamAtPoint(cx,cy);
+    if(hit>=0) navTo('mod-'+hit,document.querySelector('[data-target="mod-'+hit+'"]'));
+  }
+});
+
+function getBeamAtPoint(px,py){
+  if(spectralIntensity<.5) return -1;
+  const px1=W*.42, py1=H*.5;
+  const angles=[-50,-25,-8,8,25,50];
+  for(let i=0;i<6;i++){
+    const ang=(angles[i]+90)*Math.PI/180;
+    const bLen=Math.min(W,H)*.55;
+    const ex2=px1+Math.cos(ang)*bLen;
+    const ey2=py1+Math.sin(ang)*bLen;
+    // distance from point to line segment
+    const dx=ex2-px1,dy=ey2-py1;
+    const t2=Math.max(0,Math.min(1,((px-px1)*dx+(py-py1)*dy)/(dx*dx+dy*dy)));
+    const nx=px1+t2*dx,ny=py1+t2*dy;
+    const d=Math.sqrt((px-nx)**2+(py-ny)**2);
+    if(d<14&&t2>.05&&t2<.95) return i;
+  }
+  return -1;
+}
+
+/* dust particles for convergence */
+function initDust(){
+  particleDust=[];
+  for(let i=0;i<120;i++){
+    particleDust.push({
+      x:Math.random(),y:Math.random(),
+      vx:(Math.random()-.5)*.0003,vy:(Math.random()-.5)*.0002,
+      size:Math.random()*2+.5,
+      life:Math.random(),lifeSpeed:Math.random()*.004+.001,
+      col:`hsl(${Math.random()*60+20},80%,80%)`
+    });
+  }
+}
+initDust();
+
+/* ── DRAW LOOP ── */
+function draw(){
+  animId=requestAnimationFrame(draw);
+  t+=.008;
+  ctx.clearRect(0,0,W,H);
+
+  // void background
+  ctx.fillStyle='#040406';
+  ctx.fillRect(0,0,W,H);
+
+  if(currentView==='hero'||currentView==='profile') drawSourceScene();
+  else if(currentView.startsWith('mod-')) drawModuleScene();
+  else if(currentView==='reflection') drawConvergenceScene();
+  else drawSourceScene();
+
+  // easing
+  if(emitterHovered&&emitterGlow<1) emitterGlow=Math.min(1,emitterGlow+.035);
+  if(!emitterHovered&&emitterGlow>.05) emitterGlow=Math.max(0,emitterGlow-.025);
+  prismAngle+=.003;
+  prism2Angle-=.002;
+}
+draw();
+
+/* ════════════ SOURCE SCENE ════════════ */
+function drawSourceScene(){
+  const ex=W*.12, ey=H*.5;
+  const beamEndX=W*.88;
+
+  // ambient void fog
+  const radGrad=ctx.createRadialGradient(ex,ey,0,ex,ey,W*.6);
+  radGrad.addColorStop(0,'rgba(255,250,240,.04)');
+  radGrad.addColorStop(1,'transparent');
+  ctx.fillStyle=radGrad;ctx.fillRect(0,0,W,H);
+
+  // emitter housing
+  drawEmitter(ex,ey);
+
+  // flicker
+  beamFlicker=.85+.15*Math.sin(t*3.7)+.04*Math.sin(t*11.3)*(emitterHovered?.5:1);
+  const bAlpha=(.25+emitterGlow*.55)*beamFlicker;
+
+  // main beam
+  const bgr=ctx.createLinearGradient(ex,ey,beamEndX,ey);
+  bgr.addColorStop(0,`rgba(255,250,245,${bAlpha})`);
+  bgr.addColorStop(.5,`rgba(255,248,235,${bAlpha*.55})`);
+  bgr.addColorStop(1,'transparent');
+
+  // beam width
+  const bw=6+emitterGlow*8;
+  for(let i=0;i<4;i++){
+    const fw=bw*(1+i*.7);
+    const fa=bAlpha*(.5-i*.1);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ex,ey-fw/2);ctx.lineTo(beamEndX,ey-fw*.1/2);
+    ctx.lineTo(beamEndX,ey+fw*.1/2);ctx.lineTo(ex,ey+fw/2);
+    ctx.closePath();
+    ctx.fillStyle=i===0?bgr:`rgba(255,250,240,${fa*.3})`;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // bright core line
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(beamEndX,ey);
+  ctx.strokeStyle=`rgba(255,255,255,${bAlpha*.9})`;
+  ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+
+  // emitter halo when hovered
+  if(emitterGlow>0){
+    const hg=ctx.createRadialGradient(ex,ey,0,ex,ey,80);
+    hg.addColorStop(0,`rgba(255,248,230,${emitterGlow*.15})`);
+    hg.addColorStop(1,'transparent');
+    ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
+  }
+
+  // if hovered and hologram showing, draw projection lines
+  if(emitterGlow>.3){
+    ctx.save();ctx.globalAlpha=emitterGlow*.35;
+    // scanlines on hologram area
+    const hx=W*.5,hy=H*.5-80;
+    for(let y=-160;y<180;y+=8){
+      if(Math.random()>.7) continue;
+      ctx.beginPath();ctx.moveTo(hx-180,hy+y);ctx.lineTo(hx+180,hy+y);
+      ctx.strokeStyle=`rgba(255,255,255,.04)`;ctx.lineWidth=1;ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // prism hint — faint outline far right
+  ctx.save();ctx.globalAlpha=.06+.04*Math.sin(t*.5);
+  drawPrismOutline(W*.85,H*.5,30,prismAngle);
+  ctx.restore();
+}
+
+/* ════════════ MODULE SCENE ════════════ */
+function drawModuleScene(){
+  const mod=MODULES[activeModIdx>=0?activeModIdx:0];
+  const [r,g,b]=mod.color;
+  // flood with tinted light
+  const bg=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);
+  bg.addColorStop(0,`rgba(${r*20|0},${g*12|0},${b*20|0},.9)`);
+  bg.addColorStop(1,'#040406');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  // beam flooding in from left
+  const fg=ctx.createLinearGradient(0,H/2,W*.4,H/2);
+  fg.addColorStop(0,`rgba(${r*255|0},${g*255|0},${b*255|0},.12)`);
+  fg.addColorStop(1,'transparent');
+  ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);
+
+  // light leak top
+  const tlg=ctx.createRadialGradient(W*.3,0,0,W*.3,0,H*.6);
+  tlg.addColorStop(0,`rgba(${r*255|0},${g*255|0},${b*255|0},.06)`);
+  tlg.addColorStop(1,'transparent');
+  ctx.fillStyle=tlg;ctx.fillRect(0,0,W,H);
+
+  // floating dust motes
+  particleDust.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.life+=p.lifeSpeed;
+    if(p.x<0)p.x=1;if(p.x>1)p.x=0;if(p.y<0)p.y=1;if(p.y>1)p.y=0;
+    const a=(.3+.5*Math.abs(Math.sin(p.life)))*.55;
+    ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.size,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${r*255|0},${g*255|0},${b*255|0},${a*.4})`;
+    ctx.fill();
+  });
+}
+
+/* ════════════ CONVERGENCE SCENE ════════════ */
+function drawConvergenceScene(){
+  // deep void
+  ctx.fillStyle='#040406';ctx.fillRect(0,0,W,H);
+
+  // 6 colored beams converging from left to prism
+  const p2x=W*.55, p2y=H*.5;
+  const angles=[-50,-25,-8,8,25,50];
+  const colors=[
+    [1,.27,.27],[1,.55,0],[.96,.78,0],
+    [0,.91,.48],[.13,.5,1],[.63,.31,1]
+  ];
+  const bOriginX=W*.08;
+
+  colors.forEach(([r,g,b],i)=>{
+    const ang=(angles[i]+90)*Math.PI/180;
+    const bLen=W*.5;
+    const sx=bOriginX+i*(W*.025);
+    const sy=H*.35+i*(H*.06);
+    // draw beam going to prism
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(sx,sy);
+    ctx.lineTo(p2x+Math.cos(Math.PI)*30,p2y+Math.sin(Math.PI)*30);
+    const lg=ctx.createLinearGradient(sx,sy,p2x,p2y);
+    lg.addColorStop(0,`rgba(${r*255|0},${g*255|0},${b*255|0},.08)`);
+    lg.addColorStop(.8,`rgba(${r*255|0},${g*255|0},${b*255|0},.35)`);
+    lg.addColorStop(1,`rgba(${r*255|0},${g*255|0},${b*255|0},.6)`);
+    ctx.strokeStyle=lg;ctx.lineWidth=3+i*.5;ctx.stroke();
+
+    // bright core
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(p2x,p2y);
+    ctx.strokeStyle=`rgba(${r*255|0},${g*255|0},${b*255|0},.5)`;
+    ctx.lineWidth=1;ctx.stroke();
+    ctx.restore();
+  });
+
+  // prism 2 — convergence
+  ctx.save();ctx.globalAlpha=.8;
+  drawPrismSolid(p2x,p2y,44,prism2Angle);
+  ctx.restore();
+
+  // converged output beam — white/bright
+  const outX=p2x+80,outY=p2y;
+  const outEndX=W*.98,outEndY=p2y;
+  const outGrad=ctx.createLinearGradient(outX,outY,outEndX,outEndY);
+  outGrad.addColorStop(0,'rgba(255,252,245,.7)');
+  outGrad.addColorStop(.3,'rgba(255,250,240,.55)');
+  outGrad.addColorStop(1,'transparent');
+  for(let w=0;w<5;w++){
+    ctx.beginPath();
+    const bw=(16-w*2);
+    ctx.moveTo(outX,outY-bw/2);ctx.lineTo(outEndX,outY-2);
+    ctx.lineTo(outEndX,outY+2);ctx.lineTo(outX,outY+bw/2);
+    ctx.closePath();
+    const wa=(.5-w*.08);
+    ctx.fillStyle=w===0?outGrad:`rgba(255,250,245,${wa*.12})`;
+    ctx.fill();
+  }
+  ctx.beginPath();ctx.moveTo(outX,outY);ctx.lineTo(outEndX,outY);
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.5;ctx.stroke();
+
+  // GOOD in beam — dust particles forming text
+  const textX=W*.72,textY=p2y;
+  const beamA=0.4+.3*Math.sin(t*.4);
+  ctx.save();
+  ctx.globalAlpha=beamA;
+  ctx.font=`200 ${Math.floor(H*.1)}px 'Cormorant Garamond',serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const tg=ctx.createLinearGradient(textX-120,textY,textX+120,textY);
+  tg.addColorStop(0,'rgba(255,252,245,0)');
+  tg.addColorStop(.2,'rgba(255,252,245,.9)');
+  tg.addColorStop(.8,'rgba(255,252,245,.9)');
+  tg.addColorStop(1,'rgba(255,252,245,0)');
+  ctx.fillStyle=tg;
+  ctx.fillText('Tốt',textX,textY);
+  ctx.restore();
+
+  // dust motes in the beam
+  particleDust.forEach((p,i)=>{
+    p.x+=p.vx*1.5;p.y+=p.vy*.5;p.life+=p.lifeSpeed*1.3;
+    if(p.x<.5)p.x=.98;if(p.x>1)p.x=.52;
+    if(p.y<.35)p.y=.36;if(p.y>.65)p.y=.64;
+    const px=p.x*W,py=p.y*H;
+    // only in the beam zone
+    if(px>outX&&px<outEndX&&Math.abs(py-outY)<20){
+      const a=.2+.3*Math.abs(Math.sin(p.life));
+      ctx.beginPath();ctx.arc(px,py,p.size*.7,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,252,240,${a})`;ctx.fill();
+    }
+  });
+
+  // spectral overlay hints on left
+  const ovg=ctx.createRadialGradient(W*.1,H*.5,0,W*.1,H*.5,H*.5);
+  ovg.addColorStop(0,'rgba(255,240,220,.03)');ovg.addColorStop(1,'transparent');
+  ctx.fillStyle=ovg;ctx.fillRect(0,0,W,H);
+}
+
+/* ════════════ SPECTRUM DRAW (background of mod panels) ════════════ */
+function drawSpectrumBg(intense){
+  const px1=W*.38,py1=H*.5;
+  const emX=W*.08,emY=H*.5;
+  // beam in
+  const ibg=ctx.createLinearGradient(emX,emY,px1,py1);
+  ibg.addColorStop(0,'rgba(255,250,240,.18)');
+  ibg.addColorStop(1,'rgba(255,250,240,.04)');
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(emX,emY-5);ctx.lineTo(px1,py1-3);
+  ctx.lineTo(px1,py1+3);ctx.lineTo(emX,emY+5);ctx.closePath();
+  ctx.fillStyle=ibg;ctx.fill();ctx.restore();
+
+  // prism
+  ctx.save();ctx.globalAlpha=.75;drawPrismSolid(px1,py1,38,prismAngle);ctx.restore();
+
+  // 6 beams
+  const angles=[-50,-25,-8,8,25,50];
+  const colors=[[1,.27,.27],[1,.55,0],[.96,.78,0],[0,.91,.48],[.13,.5,1],[.63,.31,1]];
+  const bLen=Math.min(W,H)*.52;
+  angles.forEach((a,i)=>{
+    const rad=(a+90)*Math.PI/180;
+    const ex=px1+Math.cos(rad)*bLen,ey=py1+Math.sin(rad)*bLen;
+    const [r,g,b]=colors[i];
+    const isHL=(modHighlight===i);
+    const alpha=(intense*(.18+isHL*.22));
+    ctx.save();
+    const lg=ctx.createLinearGradient(px1,py1,ex,ey);
+    lg.addColorStop(0,`rgba(${r*255|0},${g*255|0},${b*255|0},${alpha*2})`);
+    lg.addColorStop(1,`rgba(${r*255|0},${g*255|0},${b*255|0},0)`);
+    ctx.beginPath();ctx.moveTo(px1,py1);ctx.lineTo(ex,ey);
+    ctx.strokeStyle=lg;ctx.lineWidth=isHL?8:4+i*.3;ctx.stroke();
+    // bright core
+    ctx.beginPath();ctx.moveTo(px1,py1);ctx.lineTo(ex*.6+px1*.4,ey*.6+py1*.4);
+    ctx.strokeStyle=`rgba(${r*255|0},${g*255|0},${b*255|0},${alpha*1.5})`;
+    ctx.lineWidth=isHL?3:1.5;ctx.stroke();
+    // label at end if highlighted
+    if(isHL&&intense>.5){
+      ctx.font=`300 11px 'Cormorant SC',serif`;
+      ctx.fillStyle=`rgba(${r*255|0},${g*255|0},${b*255|0},.8)`;
+      ctx.textAlign='center';
+      const lx=px1+Math.cos(rad)*(bLen*.75),ly=py1+Math.sin(rad)*(bLen*.75);
+      ctx.fillText(`0${i+1} · ${MODULES[i].title.split(' ')[0]}`,lx,ly);
+    }
+    ctx.restore();
+  });
+}
+
+/* ── EMITTER ── */
+function drawEmitter(ex,ey){
+  // lens body
+  const rg=ctx.createRadialGradient(ex,ey,0,ex,ey,36);
+  rg.addColorStop(0,'rgba(220,215,205,.25)');
+  rg.addColorStop(.5,'rgba(180,170,155,.12)');
+  rg.addColorStop(1,'rgba(100,95,85,.04)');
+  ctx.save();
+  ctx.beginPath();ctx.arc(ex,ey,28,0,Math.PI*2);
+  ctx.fillStyle=rg;ctx.fill();
+  ctx.beginPath();ctx.arc(ex,ey,28,0,Math.PI*2);
+  ctx.strokeStyle='rgba(220,215,205,.18)';ctx.lineWidth=1;ctx.stroke();
+  // inner iris
+  ctx.beginPath();ctx.arc(ex,ey,14,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,250,235,.15)';ctx.fill();
+  ctx.beginPath();ctx.arc(ex,ey,14,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,250,235,.35)';ctx.lineWidth=.5;ctx.stroke();
+  // hot center
+  const cg=ctx.createRadialGradient(ex,ey,0,ex,ey,10);
+  cg.addColorStop(0,`rgba(255,252,240,${.6+emitterGlow*.35})`);
+  cg.addColorStop(1,'transparent');
+  ctx.fillStyle=cg;ctx.beginPath();ctx.arc(ex,ey,10,0,Math.PI*2);ctx.fill();
+  // outer glow ring
+  if(emitterGlow>0){
+    ctx.beginPath();ctx.arc(ex,ey,36+emitterGlow*12,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(255,248,220,${emitterGlow*.25})`;
+    ctx.lineWidth=1.5;ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ── PRISM ── */
+function drawPrismOutline(px,py,size,angle){
+  ctx.save();ctx.translate(px,py);ctx.rotate(angle);
+  const h=size*1.7;
+  ctx.beginPath();
+  ctx.moveTo(0,-h/2);
+  ctx.lineTo(size*.86,h/2);
+  ctx.lineTo(-size*.86,h/2);
+  ctx.closePath();
+  ctx.strokeStyle='rgba(220,215,200,.4)';ctx.lineWidth=1;ctx.stroke();
+  ctx.restore();
+}
+function drawPrismSolid(px,py,size,angle){
+  ctx.save();ctx.translate(px,py);ctx.rotate(angle);
+  const h=size*1.7;
+  // faces
+  const pts=[
+    [0,-h/2],[size*.86,h/2],[-size*.86,h/2]
+  ];
+  // face 1 (right)
+  ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(size*.86,h/2);ctx.lineTo(0,h/4);ctx.closePath();
+  const f1=ctx.createLinearGradient(0,-h/2,size*.86,h/2);
+  f1.addColorStop(0,'rgba(220,215,205,.25)');f1.addColorStop(1,'rgba(180,175,165,.08)');
+  ctx.fillStyle=f1;ctx.fill();
+  // face 2 (left)
+  ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(-size*.86,h/2);ctx.lineTo(0,h/4);ctx.closePath();
+  ctx.fillStyle='rgba(200,195,185,.12)';ctx.fill();
+  // face 3 (bottom)
+  ctx.beginPath();ctx.moveTo(-size*.86,h/2);ctx.lineTo(size*.86,h/2);ctx.lineTo(0,h/4);ctx.closePath();
+  ctx.fillStyle='rgba(160,155,148,.08)';ctx.fill();
+  // outline
+  ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(size*.86,h/2);ctx.lineTo(-size*.86,h/2);ctx.closePath();
+  ctx.strokeStyle='rgba(230,225,215,.55)';ctx.lineWidth=1;ctx.stroke();
+  // inner refraction hint
+  ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(0,h/4);
+  ctx.strokeStyle='rgba(230,225,215,.12)';ctx.lineWidth=.5;ctx.stroke();
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════ */
+function navTo(target,sbEl){
+  // update sidebar active
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(sbEl) sbEl.classList.add('active');
+
+  const prev=currentView;
+  currentView=target;
+
+  // hide all panels
+  document.querySelectorAll('.panel').forEach(p=>{ p.classList.remove('visible'); });
+
+  if(target==='hero'){
+    prismState='source';
+    document.getElementById('panel-hero').classList.add('visible');
+    document.getElementById('hudSection').textContent='§ Source · The Emitter';
+    document.getElementById('hudScroll').style.opacity='1';
+  }
+  else if(target==='profile'){
+    prismState='source';
+    document.getElementById('panel-profile').classList.add('visible');
+    document.getElementById('hudSection').textContent='§ Identity · Profile';
+    document.getElementById('hudScroll').style.opacity='0';
+  }
+  else if(target.startsWith('mod-')){
+    const idx=parseInt(target.split('-')[1]);
+    activeModIdx=idx;
+    prismState='beam';
+    populateModule(idx);
+    setTimeout(()=>{
+      document.getElementById('panel-module').classList.add('visible');
+      // animate progress fill
+      const fill=document.getElementById('mwFill');
+      setTimeout(()=>{ fill.style.width=MODULES[idx].pct+'%'; },200);
+    },80);
+    document.getElementById('hudSection').textContent=`§ Beam 0${idx+1} · ${MODULES[idx].title}`;
+    document.getElementById('hudScroll').style.opacity='0';
+  }
+  else if(target==='reflection'){
+    prismState='convergence';
+    document.getElementById('panel-reflection').classList.add('visible');
+    document.getElementById('hudSection').textContent='§ Convergence · Synthesis';
+    document.getElementById('hudScroll').style.opacity='0';
+    // animate skill bars
+    setTimeout(()=>{
+      document.querySelectorAll('.sk-fill').forEach(f=>{f.style.width=f.dataset.w+'%';});
+    },500);
+  }
+}
+
+function populateModule(idx){
+  const m=MODULES[idx];
+  document.getElementById('mwColorbar').style.background=m.hex;
+  document.getElementById('mwNum').textContent=`Bài ${m.num}`;
+  document.getElementById('mwTitle').textContent=m.title;
+  document.getElementById('mwPct').textContent=m.pct+'%';
+  document.getElementById('mwFill').style.background=m.hex;
+  document.getElementById('mwFill').style.width='0%';
+  document.getElementById('mwLink').href=m.link;
+  const statusEl=document.getElementById('mwStatus');
+  statusEl.innerHTML=`<span class="mw-sdot" style="background:${m.status==='done'?'var(--c-green)':'var(--c-yellow)'}"></span><span style="color:rgba(248,246,242,.4);font-family:var(--fSC);font-size:8px;letter-spacing:.18em">${m.status==='done'?'Hoàn thành':'Đang thực hiện'}</span>`;
+  document.getElementById('mwDesc').textContent=m.desc;
+  const chipsEl=document.getElementById('mwChips');
+  chipsEl.innerHTML=m.chips.map(c=>`<span class="chip">${c}</span>`).join('');
+}
+
+function returnToSpectrum(){
+  navTo('hero',document.querySelector('[data-target="hero"]'));
+  prismState='source';
+  activeModIdx=-1;
+}
+
+/* ══════════════════════════════════════════════════
+   HOLOGRAM
+══════════════════════════════════════════════════ */
+function showHologram(){
+  document.getElementById('heroHolo').classList.add('visible');
+  document.getElementById('heroCue').style.opacity='0';
+}
+function hideHologram(){
+  document.getElementById('heroHolo').classList.remove('visible');
+  document.getElementById('heroCue').style.opacity='1';
+}
+
+/* ══════════════════════════════════════════════════
+   DRAW DISPATCH — handle spectrum background
+══════════════════════════════════════════════════ */
+// Override draw for spectrum state
+const origDraw=draw;
+cancelAnimationFrame(animId);
+function draw2(){
+  animId=requestAnimationFrame(draw2);
+  t+=.008;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#040406';ctx.fillRect(0,0,W,H);
+
+  if(prismState==='source'){
+    drawSourceScene();
+    if(spectralIntensity>.01) spectralIntensity=Math.max(0,spectralIntensity-.02);
+    if(convergenceIntensity>.01) convergenceIntensity=Math.max(0,convergenceIntensity-.02);
+  } else if(prismState==='beam'){
+    // show spectrum bg faintly
+    drawSpectrumBg(.4);
+    drawModuleScene();
+    spectralIntensity=Math.min(1,spectralIntensity+.02);
+  } else if(prismState==='convergence'){
+    drawConvergenceScene();
+    convergenceIntensity=Math.min(1,convergenceIntensity+.02);
+  } else {
+    drawSourceScene();
+  }
+
+  prismAngle+=.003;prism2Angle-=.002;
+
+  if(emitterHovered&&emitterGlow<1) emitterGlow=Math.min(1,emitterGlow+.035);
+  if(!emitterHovered&&emitterGlow>.01) emitterGlow=Math.max(0,emitterGlow-.025);
+}
+animId=requestAnimationFrame(draw2);
+
+/* keyboard navigation */
+window.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key===' '){
+    vIdx=Math.min(views.length-1,vIdx+1);
+    const tgt=views[vIdx];
+    navTo(tgt,document.querySelector(`[data-target="${tgt}"]`));
+  }
+  if(e.key==='ArrowUp'){
+    vIdx=Math.max(0,vIdx-1);
+    const tgt=views[vIdx];
+    navTo(tgt,document.querySelector(`[data-target="${tgt}"]`));
+  }
+});
+
+/* ══════════════════════════════════════════════════
+   HERO MANIFESTO ANIMATE
+══════════════════════════════════════════════════ */
+setTimeout(()=>{
+  document.getElementById('heroManifesto').classList.add('visible');
+},600);
+
+/* ══════════════════════════════════════════════════
+   WHEEL NAVIGATION
+══════════════════════════════════════════════════ */
+const views=['hero','profile','mod-0','mod-1','mod-2','mod-3','mod-4','mod-5','reflection'];
+let vIdx=0;
+let wheelCool=false;
+window.addEventListener('wheel',e=>{
+  // only if not in a scrollable panel
+  const ws=document.getElementById('modWorkspace');
+  const rs=document.querySelector('.ref-workspace');
+  if(ws&&ws.contains(e.target)&&ws.scrollHeight>ws.clientHeight) return;
+  if(rs&&rs.contains(e.target)&&rs.scrollHeight>rs.clientHeight) return;
+  if(wheelCool) return;
+  wheelCool=true;
+  setTimeout(()=>wheelCool=false,900);
+  const dir=e.deltaY>0?1:-1;
+  vIdx=Math.max(0,Math.min(views.length-1,vIdx+dir));
+  const t2=views[vIdx];
+  const sbEl=document.querySelector(`[data-target="${t2}"]`);
+  navTo(t2,sbEl);
+},{passive:true});
+</script>
+</body>
+</html>
